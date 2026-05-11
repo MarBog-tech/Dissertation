@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "Qhsm4sM5SFI=",
+  "success": true,
+  "projectFilePath": "C:\\Dissertation\\LoadGenerator\\OrderEventGenerator\\OrderEventGenerator.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\march\\.nuget\\packages\\confluent.kafka\\2.14.0\\confluent.kafka.2.14.0.nupkg.sha512",
+    "C:\\Users\\march\\.nuget\\packages\\librdkafka.redist\\2.14.0\\librdkafka.redist.2.14.0.nupkg.sha512"
+  ],
+  "logs": []
+}

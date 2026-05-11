@@ -1,0 +1,11 @@
+﻿global:
+  scrape_interval: 1s
+
+scrape_configs:
+  - job_name: "analytics-service"
+    static_configs:
+      - targets: ["analytics-service:8080"]
+
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["prometheus:9090"]

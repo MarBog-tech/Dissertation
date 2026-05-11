@@ -1,0 +1,63 @@
+﻿apiVersion: batch/v1
+kind: Job
+metadata:
+  name: postgres-schema-init
+  namespace: thesis-lab
+  labels:
+    app: postgres-schema-init
+    app.kubernetes.io/part-of: dissertation-recovery-stand
+spec:
+  backoffLimit: 10
+  template:
+    metadata:
+      labels:
+        app: postgres-schema-init
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: postgres-schema-init
+          image: postgres:16
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: analytics-secret
+                  key: POSTGRES_DB
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: analytics-secret
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: analytics-secret
+                  key: POSTGRES_PASSWORD
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: analytics-secret
+                  key: POSTGRES_PASSWORD
+          volumeMounts:
+            - name: schema
+              mountPath: /schema
+              readOnly: true
+          command:
+            - /bin/bash
+            - -c
+            - |
+              set -euo pipefail
+
+              echo "Waiting for PostgreSQL..."
+              until pg_isready -h postgres -p 5432 -U "$POSTGRES_USER" -d "$POSTGRES_DB"; do
+                sleep 2
+              done
+
+              echo "Applying PostgreSQL schema..."
+              psql -h postgres -p 5432 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /schema/schema.sql
+              echo "PostgreSQL schema applied successfully."
+      volumes:
+        - name: schema
+          configMap:
+            name: postgres-schema

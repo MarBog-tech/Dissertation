@@ -1,0 +1,118 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics-service
+  namespace: thesis-lab
+  labels:
+    app: analytics-service
+    component: stateful-processor
+    experiment-target: "true"
+    app.kubernetes.io/name: analytics-service
+    app.kubernetes.io/part-of: dissertation-recovery-stand
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: analytics-service
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: analytics-service
+        component: stateful-processor
+        experiment-target: "true"
+        app.kubernetes.io/name: analytics-service
+        app.kubernetes.io/part-of: dissertation-recovery-stand
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "8080"
+    spec:
+      terminationGracePeriodSeconds: 30
+
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:16
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: analytics-secret
+                  key: POSTGRES_DB
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: analytics-secret
+                  key: POSTGRES_USER
+          command:
+            - /bin/bash
+            - -c
+            - |
+              set -euo pipefail
+              echo "Waiting for PostgreSQL..."
+              until pg_isready -h postgres -p 5432 -U "$POSTGRES_USER" -d "$POSTGRES_DB"; do
+                sleep 2
+              done
+              echo "PostgreSQL is ready."
+
+        - name: wait-for-kafka
+          image: bitnamilegacy/kafka:4.0.0-debian-12-r10
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - -c
+            - |
+              set -euo pipefail
+              echo "Waiting for Kafka..."
+              until /opt/bitnami/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list >/dev/null 2>&1; do
+                sleep 3
+              done
+              echo "Kafka is ready."
+
+      containers:
+        - name: analytics-service
+          image: thesis/analytics-service:1.0.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: analytics-config
+            - secretRef:
+                name: analytics-secret
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 3
+            timeoutSeconds: 2
+            failureThreshold: 20
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 6
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 30
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 768Mi

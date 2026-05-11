@@ -1,0 +1,64 @@
+﻿{
+    "start_utc":  "2026-04-28T21:41:57.3666211Z",
+    "end_utc":  "2026-04-28T21:45:48.1907269Z",
+    "cpu_cores":  {
+                      "avg":  0.048184,
+                      "min":  0.013963,
+                      "max":  0.086252,
+                      "count":  47
+                  },
+    "cpu_percent_approx":  {
+                               "avg":  4.818381,
+                               "min":  1.39626,
+                               "max":  8.625219,
+                               "count":  47
+                           },
+    "memory_working_set_bytes":  {
+                                     "avg":  134918231.148936,
+                                     "min":  0,
+                                     "max":  144879616,
+                                     "count":  47
+                                 },
+    "memory_working_set_mb":  {
+                                  "avg":  128.668052,
+                                  "min":  0,
+                                  "max":  138.167969,
+                                  "count":  47
+                              },
+    "gc_heap_size_bytes":  {
+                               "avg":  4926712,
+                               "min":  0,
+                               "max":  7440408,
+                               "count":  47
+                           },
+    "gc_heap_size_mb":  {
+                            "avg":  4.698479,
+                            "min":  0,
+                            "max":  7.095726,
+                            "count":  47
+                        },
+    "checkpoint_save_duration_p95":  {
+                                         "avg":  0.022337,
+                                         "min":  0.004816,
+                                         "max":  0.04875,
+                                         "count":  42
+                                     },
+    "checkpoint_save_duration_avg":  {
+                                         "avg":  0.016634,
+                                         "min":  0.004509,
+                                         "max":  0.046151,
+                                         "count":  42
+                                     },
+    "event_processing_latency_p95":  {
+                                         "avg":  null,
+                                         "min":  null,
+                                         "max":  null,
+                                         "count":  0
+                                     },
+    "event_processing_latency_avg":  {
+                                         "avg":  null,
+                                         "min":  null,
+                                         "max":  null,
+                                         "count":  0
+                                     }
+}

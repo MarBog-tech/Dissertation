@@ -1,0 +1,1 @@
+﻿ERROR: Defaulted container "analytics-service" out of: analytics-service, wait-for-postgres (init), wait-for-kafka (init)

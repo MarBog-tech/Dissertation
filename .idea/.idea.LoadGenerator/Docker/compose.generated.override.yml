@@ -1,0 +1,21 @@
+# This is a generated file. Not intended for manual editing.
+version: "3.9"
+services:
+  order-event-generator:
+    build:
+      context: "C:\\Dissertation\\LoadGenerator"
+      dockerfile: "OrderEventGenerator/Dockerfile"
+    command: []
+    entrypoint:
+    - "dotnet"
+    - "/app/bin/Debug/net8.0/OrderEventGenerator.dll"
+    environment:
+      DOTNET_ENVIRONMENT: "Development"
+      DOTNET_USE_POLLING_FILE_WATCHER: "true"
+    image: "ordereventgenerator:dev"
+    ports: []
+    volumes:
+    - "C:\\Dissertation\\LoadGenerator\\OrderEventGenerator:/app:rw"
+    - "C:\\Dissertation\\LoadGenerator:/src:rw"
+    - "C:\\Users\\march\\.nuget\\packages:/root/.nuget/packages"
+    working_dir: "/app"

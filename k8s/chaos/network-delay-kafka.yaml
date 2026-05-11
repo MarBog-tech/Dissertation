@@ -1,0 +1,34 @@
+﻿apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: network-delay-kafka
+  namespace: chaos-mesh
+  labels:
+    experiment: analytics-recovery
+    scenario: kafka-network-delay
+spec:
+  action: delay
+  mode: all
+  duration: "60s"
+
+  selector:
+    namespaces:
+      - thesis-lab
+    labelSelectors:
+      app: analytics-service
+
+  direction: to
+
+  target:
+    mode: all
+    selector:
+      namespaces:
+        - thesis-lab
+      labelSelectors:
+        app.kubernetes.io/name: kafka
+        app.kubernetes.io/instance: kafka
+
+  delay:
+    latency: "500ms"
+    correlation: "100"
+    jitter: "50ms"

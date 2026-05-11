@@ -1,0 +1,1 @@
+﻿ERROR: Defaulted container "kafka" out of: kafka, prepare-config (init)

@@ -1,0 +1,33 @@
+﻿apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: network-delay-postgres
+  namespace: chaos-mesh
+  labels:
+    experiment: analytics-recovery
+    scenario: postgres-network-delay
+spec:
+  action: delay
+  mode: all
+  duration: "60s"
+
+  selector:
+    namespaces:
+      - thesis-lab
+    labelSelectors:
+      app: analytics-service
+
+  direction: to
+
+  target:
+    mode: all
+    selector:
+      namespaces:
+        - thesis-lab
+      labelSelectors:
+        app: postgres
+
+  delay:
+    latency: "300ms"
+    correlation: "100"
+    jitter: "30ms"

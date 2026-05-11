@@ -1,0 +1,11 @@
+﻿{
+    "timestamp_utc":  "2026-04-28T21:33:27.3397127Z",
+    "phase":  "T3_final",
+    "mode":  "CheckpointThenReplay",
+    "run_number":  1,
+    "checkpoint_count_db":  14,
+    "latest_checkpoint_id_db":  "14",
+    "latest_checkpoint_created_at_db":  "2026-04-28 21:33:16.066409+00",
+    "latest_checkpoint_payload_bytes_db":  60220,
+    "latest_checkpoint_age_seconds_db":  11.25731
+}

@@ -1,0 +1,11 @@
+﻿{
+    "timestamp_utc":  "2026-04-28T21:38:57.9976648Z",
+    "phase":  "T2_first_recovery_after_readiness",
+    "mode":  "CheckpointThenReplay",
+    "run_number":  2,
+    "checkpoint_count_db":  11,
+    "latest_checkpoint_id_db":  "11",
+    "latest_checkpoint_created_at_db":  "2026-04-28 21:38:24.06654+00",
+    "latest_checkpoint_payload_bytes_db":  43210,
+    "latest_checkpoint_age_seconds_db":  0.075402
+}

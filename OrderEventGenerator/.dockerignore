@@ -1,0 +1,10 @@
+﻿**/bin/
+**/obj/
+**/.idea/
+.git/
+.gitignore
+.vscode/
+*.user
+*.suo
+*.zip
+observability/grafana/data/

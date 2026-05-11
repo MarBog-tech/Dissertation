@@ -1,0 +1,92 @@
+﻿LAST SEEN   TYPE      REASON                  OBJECT                                          MESSAGE
+5m38s       Normal    Scheduled               pod/kafka-controller-0                          Successfully assigned thesis-lab/kafka-controller-0 to minikube
+4m50s       Normal    Scheduled               pod/kafka-topics-init-cclm8                     Successfully assigned thesis-lab/kafka-topics-init-cclm8 to minikube
+4m57s       Normal    Scheduled               pod/postgres-schema-init-4n5zj                  Successfully assigned thesis-lab/postgres-schema-init-4n5zj to minikube
+63s         Normal    Scheduled               pod/analytics-service-9566cd69d-8mz8d           Successfully assigned thesis-lab/analytics-service-9566cd69d-8mz8d to minikube
+5m11s       Normal    Scheduled               pod/postgres-0                                  Successfully assigned thesis-lab/postgres-0 to minikube
+3m53s       Normal    Scheduled               pod/order-event-generator-h86mv                 Successfully assigned thesis-lab/order-event-generator-h86mv to minikube
+4m23s       Normal    Scheduled               pod/analytics-service-5db78cdbcb-s49x8          Successfully assigned thesis-lab/analytics-service-5db78cdbcb-s49x8 to minikube
+11m         Warning   FailedScheduling        pod/kafka-controller-0                          0/1 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+5m39s       Warning   FailedScheduling        pod/kafka-controller-0                          0/1 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+5m38s       Warning   FailedScheduling        pod/kafka-controller-0                          0/1 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+4m7s        Normal    Scheduled               pod/analytics-service-9566cd69d-45lxj           Successfully assigned thesis-lab/analytics-service-9566cd69d-45lxj to minikube
+5m39s       Normal    ExternalProvisioning    persistentvolumeclaim/data-kafka-controller-0   Waiting for a volume to be created either by the external provisioner 'k8s.io/minikube-hostpath' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.
+5m39s       Normal    NoPods                  poddisruptionbudget/kafka-controller            No matching pods found
+5m39s       Normal    NoPods                  poddisruptionbudget/kafka-broker                No matching pods found
+5m39s       Normal    ProvisioningSucceeded   persistentvolumeclaim/data-kafka-controller-0   Successfully provisioned volume pvc-c9ef0492-f8c8-42e1-89f8-8fdef8a2a4f9
+5m39s       Normal    Provisioning            persistentvolumeclaim/data-kafka-controller-0   External provisioner is provisioning volume for claim "thesis-lab/data-kafka-controller-0"
+5m39s       Normal    SuccessfulCreate        statefulset/kafka-controller                    Create Pod kafka-controller-0 in StatefulSet kafka-controller successful
+5m39s       Normal    SuccessfulCreate        statefulset/kafka-controller                    Create Claim data-kafka-controller-0 Pod kafka-controller-0 in StatefulSet kafka-controller success
+5m37s       Normal    Created                 pod/kafka-controller-0                          Container created
+5m37s       Normal    Started                 pod/kafka-controller-0                          Container started
+5m37s       Normal    Pulled                  pod/kafka-controller-0                          Container image "docker.io/bitnamilegacy/kafka:4.0.0-debian-12-r10" already present on machine and can be accessed by the pod
+5m37s       Normal    Pulled                  pod/kafka-controller-0                          Container image "docker.io/bitnamilegacy/kafka:4.0.0-debian-12-r10" already present on machine and can be accessed by the pod
+5m36s       Normal    Created                 pod/kafka-controller-0                          Container created
+5m36s       Normal    Started                 pod/kafka-controller-0                          Container started
+5m25s       Warning   Unhealthy               pod/kafka-controller-0                          Readiness probe failed: dial tcp 10.244.1.117:9093: connect: connection refused
+5m12s       Normal    ExternalProvisioning    persistentvolumeclaim/postgres-data             Waiting for a volume to be created either by the external provisioner 'k8s.io/minikube-hostpath' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.
+5m12s       Normal    ProvisioningSucceeded   persistentvolumeclaim/postgres-data             Successfully provisioned volume pvc-feee5b82-dea5-4e5e-82a3-2262938ac07f
+5m12s       Normal    Provisioning            persistentvolumeclaim/postgres-data             External provisioner is provisioning volume for claim "thesis-lab/postgres-data"
+5m11s       Normal    SuccessfulCreate        statefulset/postgres                            Create Pod postgres-0 in StatefulSet postgres successful
+5m10s       Normal    Started                 pod/postgres-0                                  Container started
+5m10s       Normal    Created                 pod/postgres-0                                  Container created
+5m10s       Normal    Pulled                  pod/postgres-0                                  Container image "postgres:16" already present on machine and can be accessed by the pod
+4m57s       Normal    SuccessfulCreate        job/postgres-schema-init                        Created pod: postgres-schema-init-4n5zj
+4m56s       Normal    Created                 pod/postgres-schema-init-4n5zj                  Container created
+4m56s       Normal    Pulled                  pod/postgres-schema-init-4n5zj                  Container image "postgres:16" already present on machine and can be accessed by the pod
+4m56s       Normal    Started                 pod/postgres-schema-init-4n5zj                  Container started
+4m53s       Normal    Completed               job/postgres-schema-init                        Job completed
+4m51s       Normal    SuccessfulCreate        job/kafka-topics-init                           Created pod: kafka-topics-init-cclm8
+4m50s       Normal    Pulled                  pod/kafka-topics-init-cclm8                     Container image "bitnamilegacy/kafka:4.0.0-debian-12-r10" already present on machine and can be accessed by the pod
+4m50s       Normal    Started                 pod/kafka-topics-init-cclm8                     Container started
+4m50s       Normal    Created                 pod/kafka-topics-init-cclm8                     Container created
+4m25s       Normal    Completed               job/kafka-topics-init                           Job completed
+4m23s       Normal    ScalingReplicaSet       deployment/analytics-service                    Scaled up replica set analytics-service-5db78cdbcb from 0 to 1
+4m23s       Normal    SuccessfulCreate        replicaset/analytics-service-5db78cdbcb         Created pod: analytics-service-5db78cdbcb-s49x8
+4m22s       Normal    Pulled                  pod/analytics-service-5db78cdbcb-s49x8          Container image "postgres:16" already present on machine and can be accessed by the pod
+4m22s       Normal    Created                 pod/analytics-service-5db78cdbcb-s49x8          Container created
+4m22s       Normal    Started                 pod/analytics-service-5db78cdbcb-s49x8          Container started
+4m21s       Normal    Started                 pod/analytics-service-5db78cdbcb-s49x8          Container started
+4m21s       Normal    Created                 pod/analytics-service-5db78cdbcb-s49x8          Container created
+4m21s       Normal    Pulled                  pod/analytics-service-5db78cdbcb-s49x8          Container image "bitnamilegacy/kafka:4.0.0-debian-12-r10" already present on machine and can be accessed by the pod
+4m18s       Normal    Created                 pod/analytics-service-5db78cdbcb-s49x8          Container created
+4m18s       Normal    Pulled                  pod/analytics-service-5db78cdbcb-s49x8          Container image "thesis/analytics-service:1.0.1" already present on machine and can be accessed by the pod
+4m18s       Normal    Started                 pod/analytics-service-5db78cdbcb-s49x8          Container started
+4m8s        Normal    SuccessfulDelete        replicaset/analytics-service-5db78cdbcb         Deleted pod: analytics-service-5db78cdbcb-s49x8
+4m8s        Normal    Killing                 pod/analytics-service-5db78cdbcb-s49x8          Stopping container analytics-service
+4m8s        Normal    ScalingReplicaSet       deployment/analytics-service                    Scaled down replica set analytics-service-5db78cdbcb from 1 to 0
+4m7s        Normal    ScalingReplicaSet       deployment/analytics-service                    Scaled up replica set analytics-service-9566cd69d from 0 to 1
+4m7s        Normal    SuccessfulCreate        replicaset/analytics-service-9566cd69d          Created pod: analytics-service-9566cd69d-45lxj
+4m6s        Normal    Started                 pod/analytics-service-9566cd69d-45lxj           Container started
+4m6s        Normal    Pulled                  pod/analytics-service-9566cd69d-45lxj           Container image "postgres:16" already present on machine and can be accessed by the pod
+4m6s        Normal    Created                 pod/analytics-service-9566cd69d-45lxj           Container created
+4m5s        Normal    Created                 pod/analytics-service-9566cd69d-45lxj           Container created
+4m5s        Normal    Started                 pod/analytics-service-9566cd69d-45lxj           Container started
+4m5s        Normal    Pulled                  pod/analytics-service-9566cd69d-45lxj           Container image "bitnamilegacy/kafka:4.0.0-debian-12-r10" already present on machine and can be accessed by the pod
+4m3s        Normal    Started                 pod/analytics-service-9566cd69d-45lxj           Container started
+4m3s        Normal    Created                 pod/analytics-service-9566cd69d-45lxj           Container created
+4m3s        Normal    Pulled                  pod/analytics-service-9566cd69d-45lxj           Container image "thesis/analytics-service:1.0.1" already present on machine and can be accessed by the pod
+3m56s       Warning   Unhealthy               pod/analytics-service-9566cd69d-45lxj           Readiness probe failed: HTTP probe failed with statuscode: 503
+3m53s       Normal    SuccessfulCreate        job/order-event-generator                       Created pod: order-event-generator-h86mv
+3m52s       Normal    Pulled                  pod/order-event-generator-h86mv                 Container image "bitnamilegacy/kafka:4.0.0-debian-12-r10" already present on machine and can be accessed by the pod
+3m52s       Normal    Created                 pod/order-event-generator-h86mv                 Container created
+3m52s       Normal    Started                 pod/order-event-generator-h86mv                 Container started
+3m50s       Normal    Pulled                  pod/order-event-generator-h86mv                 Container image "curlimages/curl:8.10.1" already present on machine and can be accessed by the pod
+3m50s       Normal    Started                 pod/order-event-generator-h86mv                 Container started
+3m50s       Normal    Created                 pod/order-event-generator-h86mv                 Container created
+3m49s       Normal    Pulled                  pod/order-event-generator-h86mv                 Container image "thesis/order-event-generator:1.0.0" already present on machine and can be accessed by the pod
+3m47s       Normal    Created                 pod/order-event-generator-h86mv                 Container created
+3m46s       Normal    Started                 pod/order-event-generator-h86mv                 Container started
+63s         Normal    SuccessfulCreate        replicaset/analytics-service-9566cd69d          Created pod: analytics-service-9566cd69d-8mz8d
+63s         Normal    Killing                 pod/analytics-service-9566cd69d-45lxj           Stopping container analytics-service
+62s         Warning   Unhealthy               pod/analytics-service-9566cd69d-45lxj           Readiness probe failed: Get "http://10.244.1.122:8080/health/ready": dial tcp 10.244.1.122:8080: connect: connection refused
+61s         Normal    Pulled                  pod/analytics-service-9566cd69d-8mz8d           Container image "postgres:16" already present on machine and can be accessed by the pod
+61s         Normal    Created                 pod/analytics-service-9566cd69d-8mz8d           Container created
+60s         Normal    Started                 pod/analytics-service-9566cd69d-8mz8d           Container started
+59s         Normal    Pulled                  pod/analytics-service-9566cd69d-8mz8d           Container image "bitnamilegacy/kafka:4.0.0-debian-12-r10" already present on machine and can be accessed by the pod
+59s         Normal    Created                 pod/analytics-service-9566cd69d-8mz8d           Container created
+59s         Normal    Started                 pod/analytics-service-9566cd69d-8mz8d           Container started
+57s         Normal    Pulled                  pod/analytics-service-9566cd69d-8mz8d           Container image "thesis/analytics-service:1.0.1" already present on machine and can be accessed by the pod
+57s         Normal    Created                 pod/analytics-service-9566cd69d-8mz8d           Container created
+57s         Normal    Started                 pod/analytics-service-9566cd69d-8mz8d           Container started
+13s         Normal    Completed               job/order-event-generator                       Job completed

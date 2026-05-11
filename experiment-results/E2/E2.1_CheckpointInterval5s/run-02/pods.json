@@ -1,0 +1,2112 @@
+﻿{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/restartedAt": "2026-04-28T23:23:18+02:00",
+                    "prometheus.io/path": "/metrics",
+                    "prometheus.io/port": "8080",
+                    "prometheus.io/scrape": "true"
+                },
+                "creationTimestamp": "2026-04-28T21:26:22Z",
+                "generateName": "analytics-service-5bd5f6df7d-",
+                "generation": 1,
+                "labels": {
+                    "app": "analytics-service",
+                    "app.kubernetes.io/name": "analytics-service",
+                    "app.kubernetes.io/part-of": "dissertation-recovery-stand",
+                    "component": "stateful-processor",
+                    "experiment-target": "true",
+                    "pod-template-hash": "5bd5f6df7d"
+                },
+                "name": "analytics-service-5bd5f6df7d-r2r2g",
+                "namespace": "thesis-lab",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "ReplicaSet",
+                        "name": "analytics-service-5bd5f6df7d",
+                        "uid": "4903f9e2-b312-41f5-b44f-601ca67f9109"
+                    }
+                ],
+                "resourceVersion": "107720",
+                "uid": "5f4fa835-5dc8-4829-a9e0-e9f38a708e0d"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "envFrom": [
+                            {
+                                "configMapRef": {
+                                    "name": "analytics-config"
+                                }
+                            },
+                            {
+                                "secretRef": {
+                                    "name": "analytics-secret"
+                                }
+                            }
+                        ],
+                        "image": "thesis/analytics-service:1.0.1",
+                        "imagePullPolicy": "IfNotPresent",
+                        "livenessProbe": {
+                            "failureThreshold": 6,
+                            "httpGet": {
+                                "path": "/health/live",
+                                "port": "http",
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 20,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 3
+                        },
+                        "name": "analytics-service",
+                        "ports": [
+                            {
+                                "containerPort": 8080,
+                                "name": "http",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 20,
+                            "httpGet": {
+                                "path": "/health/ready",
+                                "port": "http",
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 5,
+                            "periodSeconds": 3,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 2
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "1",
+                                "memory": "768Mi"
+                            },
+                            "requests": {
+                                "cpu": "250m",
+                                "memory": "256Mi"
+                            }
+                        },
+                        "startupProbe": {
+                            "failureThreshold": 30,
+                            "httpGet": {
+                                "path": "/health/live",
+                                "port": "http",
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 5,
+                            "periodSeconds": 5,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 3
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-fmb2q",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "initContainers": [
+                    {
+                        "command": [
+                            "/bin/bash",
+                            "-c",
+                            "set -euo pipefail\necho \"Waiting for PostgreSQL...\"\nuntil pg_isready -h postgres -p 5432 -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"; do\n  sleep 2\ndone\necho \"PostgreSQL is ready.\"\n"
+                        ],
+                        "env": [
+                            {
+                                "name": "POSTGRES_DB",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "POSTGRES_DB",
+                                        "name": "analytics-secret"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "POSTGRES_USER",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "POSTGRES_USER",
+                                        "name": "analytics-secret"
+                                    }
+                                }
+                            }
+                        ],
+                        "image": "postgres:16",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "wait-for-postgres",
+                        "resources": {},
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-fmb2q",
+                                "readOnly": true
+                            }
+                        ]
+                    },
+                    {
+                        "command": [
+                            "/bin/bash",
+                            "-c",
+                            "set -euo pipefail\necho \"Waiting for Kafka...\"\nuntil /opt/bitnami/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list \u003e/dev/null 2\u003e\u00261; do\n  sleep 3\ndone\necho \"Kafka is ready.\"\n"
+                        ],
+                        "image": "bitnamilegacy/kafka:4.0.0-debian-12-r10",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "wait-for-kafka",
+                        "resources": {},
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-fmb2q",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "nodeName": "minikube",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "serviceAccount": "default",
+                "serviceAccountName": "default",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "name": "kube-api-access-fmb2q",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:26:24Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:26:26Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:26:33Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:26:33Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:26:22Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "250m",
+                            "memory": "256Mi"
+                        },
+                        "containerID": "docker://73517df5bd7cbfef12250538d856d052cc83d2992f52b0f5dffd42a0ecc4a4fe",
+                        "image": "thesis/analytics-service:1.0.1",
+                        "imageID": "docker://sha256:e8b02da4e0a23f92a182435eac7b70d20ee5d2b88082c8b21b32307861cef013",
+                        "lastState": {},
+                        "name": "analytics-service",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "1",
+                                "memory": "768Mi"
+                            },
+                            "requests": {
+                                "cpu": "250m",
+                                "memory": "256Mi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-04-28T21:26:26Z"
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-fmb2q",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "192.168.49.2",
+                "hostIPs": [
+                    {
+                        "ip": "192.168.49.2"
+                    }
+                ],
+                "initContainerStatuses": [
+                    {
+                        "containerID": "docker://3ee7cbc12fba3a1981a303a3cf3fcfc19d34ad1001de250864ced2e5d1091b4a",
+                        "image": "postgres:16",
+                        "imageID": "docker-pullable://postgres@sha256:71e27bf60b70bded003791b5573f8b808365613f341df20ffcf0c1ed7bc13ddf",
+                        "lastState": {},
+                        "name": "wait-for-postgres",
+                        "ready": true,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "docker://3ee7cbc12fba3a1981a303a3cf3fcfc19d34ad1001de250864ced2e5d1091b4a",
+                                "exitCode": 0,
+                                "finishedAt": "2026-04-28T21:26:23Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-04-28T21:26:23Z"
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-fmb2q",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    },
+                    {
+                        "containerID": "docker://94de6b9f299db1f3623df64adb7ff169892f7e04a7239515666b5e0d96268980",
+                        "image": "bitnamilegacy/kafka:4.0.0-debian-12-r10",
+                        "imageID": "docker-pullable://bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0",
+                        "lastState": {},
+                        "name": "wait-for-kafka",
+                        "ready": true,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "docker://94de6b9f299db1f3623df64adb7ff169892f7e04a7239515666b5e0d96268980",
+                                "exitCode": 0,
+                                "finishedAt": "2026-04-28T21:26:26Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-04-28T21:26:24Z"
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-fmb2q",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Running",
+                "podIP": "10.244.1.108",
+                "podIPs": [
+                    {
+                        "ip": "10.244.1.108"
+                    }
+                ],
+                "qosClass": "Burstable",
+                "startTime": "2026-04-28T21:26:22Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "annotations": {
+                    "checksum/configuration": "d688f31f6bc20cdeb6a63861c12894e81b0dc2f7e4d4c89d3b3a542dffdb4a84",
+                    "checksum/secret": "02e1a371ff71ab8c55536e54dcc37d8ab7e04a5663079d5134eb12d2c33c18db"
+                },
+                "creationTimestamp": "2026-04-28T21:21:50Z",
+                "generateName": "kafka-controller-",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/component": "controller-eligible",
+                    "app.kubernetes.io/instance": "kafka",
+                    "app.kubernetes.io/managed-by": "Helm",
+                    "app.kubernetes.io/name": "kafka",
+                    "app.kubernetes.io/part-of": "kafka",
+                    "app.kubernetes.io/version": "4.0.0",
+                    "apps.kubernetes.io/pod-index": "0",
+                    "controller-revision-hash": "kafka-controller-7b7b845f7b",
+                    "helm.sh/chart": "kafka-32.4.3",
+                    "statefulset.kubernetes.io/pod-name": "kafka-controller-0"
+                },
+                "name": "kafka-controller-0",
+                "namespace": "thesis-lab",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "StatefulSet",
+                        "name": "kafka-controller",
+                        "uid": "7244dcab-9da2-4a4c-8fbb-bfcfe89d2e91"
+                    }
+                ],
+                "resourceVersion": "107151",
+                "uid": "df2052ac-c3f3-443a-b03e-f27f2c4b5ae9"
+            },
+            "spec": {
+                "affinity": {
+                    "podAntiAffinity": {
+                        "preferredDuringSchedulingIgnoredDuringExecution": [
+                            {
+                                "podAffinityTerm": {
+                                    "labelSelector": {
+                                        "matchLabels": {
+                                            "app.kubernetes.io/component": "controller-eligible",
+                                            "app.kubernetes.io/instance": "kafka",
+                                            "app.kubernetes.io/name": "kafka"
+                                        }
+                                    },
+                                    "topologyKey": "kubernetes.io/hostname"
+                                },
+                                "weight": 1
+                            }
+                        ]
+                    }
+                },
+                "automountServiceAccountToken": false,
+                "containers": [
+                    {
+                        "env": [
+                            {
+                                "name": "KAFKA_HEAP_OPTS",
+                                "value": "-XX:InitialRAMPercentage=75 -XX:MaxRAMPercentage=75"
+                            },
+                            {
+                                "name": "KAFKA_CFG_PROCESS_ROLES",
+                                "value": "controller,broker"
+                            },
+                            {
+                                "name": "KAFKA_INITIAL_CONTROLLERS_FILE",
+                                "value": "/shared/initial-controllers.txt"
+                            },
+                            {
+                                "name": "BITNAMI_DEBUG",
+                                "value": "false"
+                            },
+                            {
+                                "name": "KAFKA_KRAFT_CLUSTER_ID",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "cluster-id",
+                                        "name": "kafka-kraft"
+                                    }
+                                }
+                            }
+                        ],
+                        "image": "docker.io/bitnamilegacy/kafka:4.0.0-debian-12-r10",
+                        "imagePullPolicy": "IfNotPresent",
+                        "livenessProbe": {
+                            "exec": {
+                                "command": [
+                                    "pgrep",
+                                    "-f",
+                                    "kafka"
+                                ]
+                            },
+                            "failureThreshold": 3,
+                            "initialDelaySeconds": 10,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 5
+                        },
+                        "name": "kafka",
+                        "ports": [
+                            {
+                                "containerPort": 9093,
+                                "name": "controller",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 9092,
+                                "name": "client",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 9094,
+                                "name": "interbroker",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 6,
+                            "initialDelaySeconds": 5,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "tcpSocket": {
+                                "port": "controller"
+                            },
+                            "timeoutSeconds": 5
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "1",
+                                "memory": "1536Mi"
+                            },
+                            "requests": {
+                                "cpu": "250m",
+                                "memory": "512Mi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "readOnlyRootFilesystem": true,
+                            "runAsGroup": 1001,
+                            "runAsNonRoot": true,
+                            "runAsUser": 1001,
+                            "seLinuxOptions": {}
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/bitnami/kafka",
+                                "name": "data"
+                            },
+                            {
+                                "mountPath": "/opt/bitnami/kafka/logs",
+                                "name": "logs"
+                            },
+                            {
+                                "mountPath": "/opt/bitnami/kafka/config/server.properties",
+                                "name": "kafka-config",
+                                "subPath": "server.properties"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp"
+                            },
+                            {
+                                "mountPath": "/shared",
+                                "name": "init-shared"
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "hostname": "kafka-controller-0",
+                "initContainers": [
+                    {
+                        "args": [
+                            "-ec",
+                            ". /opt/bitnami/scripts/libkafka.sh\n\ncp /configmaps/server.properties $KAFKA_CONF_FILE\n\n# Get pod ID and role, last and second last fields in the pod name respectively\nPOD_ID=\"${MY_POD_NAME##*-}\"\nPOD_ROLE=\"${MY_POD_NAME%-*}\"; POD_ROLE=\"${POD_ROLE##*-}\"\n\n# Configure node.id\nID=$((POD_ID + KAFKA_MIN_ID))\n[[ -f \"/bitnami/kafka/data/meta.properties\" ]] \u0026\u0026 ID=\"$(grep \"node.id\" /bitnami/kafka/data/meta.properties | awk -F '=' '{print $2}')\"\nkafka_server_conf_set \"node.id\" \"$ID\"\n# Configure initial controllers\nif [[ \"controller\" =~ \"$POD_ROLE\" ]]; then\n    INITIAL_CONTROLLERS=()\n    for ((i = 0; i \u003c 1; i++)); do\n        var=\"KAFKA_CONTROLLER_${i}_DIR_ID\"; DIR_ID=\"${!var}\"\n        [[ $i -eq $POD_ID ]] \u0026\u0026 [[ -f \"/bitnami/kafka/data/meta.properties\" ]] \u0026\u0026 DIR_ID=\"$(grep \"directory.id\" /bitnami/kafka/data/meta.properties | awk -F '=' '{print $2}')\"\n        INITIAL_CONTROLLERS+=(\"${i}@${KAFKA_FULLNAME}-${POD_ROLE}-${i}.${KAFKA_CONTROLLER_SVC_NAME}.${MY_POD_NAMESPACE}.svc.${CLUSTER_DOMAIN}:${KAFKA_CONTROLLER_PORT}:${DIR_ID}\")\n    done\n    echo \"${INITIAL_CONTROLLERS[*]}\" | awk -v OFS=',' '{$1=$1}1' \u003e /shared/initial-controllers.txt\nfi\nreplace_in_file \"$KAFKA_CONF_FILE\" \"advertised-address-placeholder\" \"${MY_POD_NAME}.${KAFKA_FULLNAME}-${POD_ROLE}-headless.${MY_POD_NAMESPACE}.svc.${CLUSTER_DOMAIN}\"\nif [[ -f /secret-config/server-secret.properties ]]; then\n    cat /secret-config/server-secret.properties \u003e\u003e $KAFKA_CONF_FILE\nfi\n"
+                        ],
+                        "command": [
+                            "/bin/bash"
+                        ],
+                        "env": [
+                            {
+                                "name": "BITNAMI_DEBUG",
+                                "value": "false"
+                            },
+                            {
+                                "name": "MY_POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "MY_POD_NAMESPACE",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.namespace"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "KAFKA_FULLNAME",
+                                "value": "kafka"
+                            },
+                            {
+                                "name": "CLUSTER_DOMAIN",
+                                "value": "cluster.local"
+                            },
+                            {
+                                "name": "KAFKA_VOLUME_DIR",
+                                "value": "/bitnami/kafka"
+                            },
+                            {
+                                "name": "KAFKA_CONF_FILE",
+                                "value": "/config/server.properties"
+                            },
+                            {
+                                "name": "KAFKA_MIN_ID",
+                                "value": "0"
+                            },
+                            {
+                                "name": "KAFKA_CONTROLLER_SVC_NAME",
+                                "value": "kafka-controller-headless"
+                            },
+                            {
+                                "name": "KAFKA_CONTROLLER_PORT",
+                                "value": "9093"
+                            },
+                            {
+                                "name": "KAFKA_CONTROLLER_0_DIR_ID",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "controller-0-id",
+                                        "name": "kafka-kraft"
+                                    }
+                                }
+                            }
+                        ],
+                        "image": "docker.io/bitnamilegacy/kafka:4.0.0-debian-12-r10",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "prepare-config",
+                        "resources": {
+                            "limits": {
+                                "cpu": "150m",
+                                "ephemeral-storage": "2Gi",
+                                "memory": "192Mi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "ephemeral-storage": "50Mi",
+                                "memory": "128Mi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "privileged": false,
+                            "readOnlyRootFilesystem": true,
+                            "runAsGroup": 1001,
+                            "runAsNonRoot": true,
+                            "runAsUser": 1001,
+                            "seLinuxOptions": {},
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/bitnami/kafka",
+                                "name": "data"
+                            },
+                            {
+                                "mountPath": "/config",
+                                "name": "kafka-config"
+                            },
+                            {
+                                "mountPath": "/configmaps",
+                                "name": "kafka-configmaps"
+                            },
+                            {
+                                "mountPath": "/secret-config",
+                                "name": "kafka-secret-config"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp"
+                            },
+                            {
+                                "mountPath": "/shared",
+                                "name": "init-shared"
+                            }
+                        ]
+                    }
+                ],
+                "nodeName": "minikube",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "fsGroup": 1001,
+                    "fsGroupChangePolicy": "Always",
+                    "seccompProfile": {
+                        "type": "RuntimeDefault"
+                    }
+                },
+                "serviceAccount": "kafka",
+                "serviceAccountName": "kafka",
+                "subdomain": "kafka-controller-headless",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "name": "data",
+                        "persistentVolumeClaim": {
+                            "claimName": "data-kafka-controller-0"
+                        }
+                    },
+                    {
+                        "configMap": {
+                            "defaultMode": 420,
+                            "name": "kafka-controller-configuration"
+                        },
+                        "name": "kafka-configmaps"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "kafka-secret-config"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "kafka-config"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "tmp"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "init-shared"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "logs"
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:21:51Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:21:51Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:22:13Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:22:13Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:21:50Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "250m",
+                            "memory": "512Mi"
+                        },
+                        "containerID": "docker://7eec6967a6bde701b154647f8b1c243ffe084d73f9e44fb2701a8f8a2eefcb1b",
+                        "image": "bitnamilegacy/kafka:4.0.0-debian-12-r10",
+                        "imageID": "docker-pullable://bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0",
+                        "lastState": {},
+                        "name": "kafka",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "1",
+                                "memory": "1536Mi"
+                            },
+                            "requests": {
+                                "cpu": "250m",
+                                "memory": "512Mi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-04-28T21:21:51Z"
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/bitnami/kafka",
+                                "name": "data"
+                            },
+                            {
+                                "mountPath": "/opt/bitnami/kafka/logs",
+                                "name": "logs"
+                            },
+                            {
+                                "mountPath": "/opt/bitnami/kafka/config/server.properties",
+                                "name": "kafka-config"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp"
+                            },
+                            {
+                                "mountPath": "/shared",
+                                "name": "init-shared"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "192.168.49.2",
+                "hostIPs": [
+                    {
+                        "ip": "192.168.49.2"
+                    }
+                ],
+                "initContainerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "100m",
+                            "ephemeral-storage": "50Mi",
+                            "memory": "128Mi"
+                        },
+                        "containerID": "docker://35d7e356d9d26dc8cfa9b1f6e46cc95ad9edfa1b37457459b09b1e5e79231408",
+                        "image": "bitnamilegacy/kafka:4.0.0-debian-12-r10",
+                        "imageID": "docker-pullable://bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0",
+                        "lastState": {},
+                        "name": "prepare-config",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "150m",
+                                "ephemeral-storage": "2Gi",
+                                "memory": "192Mi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "ephemeral-storage": "50Mi",
+                                "memory": "128Mi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "docker://35d7e356d9d26dc8cfa9b1f6e46cc95ad9edfa1b37457459b09b1e5e79231408",
+                                "exitCode": 0,
+                                "finishedAt": "2026-04-28T21:21:51Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-04-28T21:21:50Z"
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/bitnami/kafka",
+                                "name": "data"
+                            },
+                            {
+                                "mountPath": "/config",
+                                "name": "kafka-config"
+                            },
+                            {
+                                "mountPath": "/configmaps",
+                                "name": "kafka-configmaps"
+                            },
+                            {
+                                "mountPath": "/secret-config",
+                                "name": "kafka-secret-config"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp"
+                            },
+                            {
+                                "mountPath": "/shared",
+                                "name": "init-shared"
+                            }
+                        ]
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Running",
+                "podIP": "10.244.1.101",
+                "podIPs": [
+                    {
+                        "ip": "10.244.1.101"
+                    }
+                ],
+                "qosClass": "Burstable",
+                "startTime": "2026-04-28T21:21:50Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "creationTimestamp": "2026-04-28T21:22:37Z",
+                "generateName": "kafka-topics-init-",
+                "generation": 1,
+                "labels": {
+                    "app": "kafka-topics-init",
+                    "batch.kubernetes.io/controller-uid": "6690e1d6-9e9c-4f7b-a385-cb150ecfe483",
+                    "batch.kubernetes.io/job-name": "kafka-topics-init",
+                    "controller-uid": "6690e1d6-9e9c-4f7b-a385-cb150ecfe483",
+                    "job-name": "kafka-topics-init"
+                },
+                "name": "kafka-topics-init-sc7nh",
+                "namespace": "thesis-lab",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "batch/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "Job",
+                        "name": "kafka-topics-init",
+                        "uid": "6690e1d6-9e9c-4f7b-a385-cb150ecfe483"
+                    }
+                ],
+                "resourceVersion": "107289",
+                "uid": "8a3e3a58-d9bd-432f-8610-2e18a043b076"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "command": [
+                            "/bin/bash",
+                            "-c",
+                            "set -euo pipefail\n\necho \"Waiting for Kafka metadata...\"\nuntil /opt/bitnami/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list \u003e/dev/null 2\u003e\u00261; do\n  sleep 3\ndone\n\ntopics=(\n  \"orders.created\"\n  \"orders.inventory.reserved\"\n  \"orders.inventory.failed\"\n  \"orders.inventory.released\"\n  \"orders.paid\"\n  \"orders.payment.refund.initiated\"\n  \"orders.payment.refunded\"\n  \"orders.completed\"\n  \"orders.shipped\"\n  \"orders.delivered\"\n  \"orders.cancelled\"\n  \"orders.returned\"\n)\n\nfor topic in \"${topics[@]}\"; do\n  echo \"Creating topic: ${topic}\"\n  /opt/bitnami/kafka/bin/kafka-topics.sh \\\n    --bootstrap-server kafka:9092 \\\n    --create \\\n    --if-not-exists \\\n    --topic \"${topic}\" \\\n    --partitions 1 \\\n    --replication-factor 1\ndone\n\necho \"Kafka topics created successfully.\"\n"
+                        ],
+                        "image": "bitnamilegacy/kafka:4.0.0-debian-12-r10",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "kafka-topics-init",
+                        "resources": {},
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-5wskp",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "minikube",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "OnFailure",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "serviceAccount": "default",
+                "serviceAccountName": "default",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "name": "kube-api-access-5wskp",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:23:02Z",
+                        "observedGeneration": 1,
+                        "status": "False",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:22:37Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:23:01Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "False",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:23:01Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "False",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:22:37Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "containerID": "docker://ebad9cc215324371eb053d95ffc62cdfc02de44792eab74bac552d19b05bd6a2",
+                        "image": "bitnamilegacy/kafka:4.0.0-debian-12-r10",
+                        "imageID": "docker-pullable://bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0",
+                        "lastState": {},
+                        "name": "kafka-topics-init",
+                        "ready": false,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "docker://ebad9cc215324371eb053d95ffc62cdfc02de44792eab74bac552d19b05bd6a2",
+                                "exitCode": 0,
+                                "finishedAt": "2026-04-28T21:23:00Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-04-28T21:22:38Z"
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-5wskp",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "192.168.49.2",
+                "hostIPs": [
+                    {
+                        "ip": "192.168.49.2"
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Succeeded",
+                "podIP": "10.244.1.104",
+                "podIPs": [
+                    {
+                        "ip": "10.244.1.104"
+                    }
+                ],
+                "qosClass": "BestEffort",
+                "startTime": "2026-04-28T21:22:37Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "creationTimestamp": "2026-04-28T21:23:34Z",
+                "generateName": "order-event-generator-",
+                "generation": 1,
+                "labels": {
+                    "app": "order-event-generator",
+                    "app.kubernetes.io/name": "order-event-generator",
+                    "app.kubernetes.io/part-of": "dissertation-recovery-stand",
+                    "batch.kubernetes.io/controller-uid": "b191d3bd-08fb-45aa-8709-a0459b5c5a38",
+                    "batch.kubernetes.io/job-name": "order-event-generator",
+                    "controller-uid": "b191d3bd-08fb-45aa-8709-a0459b5c5a38",
+                    "job-name": "order-event-generator"
+                },
+                "name": "order-event-generator-9vtmw",
+                "namespace": "thesis-lab",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "batch/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "Job",
+                        "name": "order-event-generator",
+                        "uid": "b191d3bd-08fb-45aa-8709-a0459b5c5a38"
+                    }
+                ],
+                "resourceVersion": "107791",
+                "uid": "81ec8a81-8016-4f87-8e30-83739c5cbb9a"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "env": [
+                            {
+                                "name": "KAFKA_BOOTSTRAP_SERVERS",
+                                "value": "kafka:9092"
+                            },
+                            {
+                                "name": "TOTAL_ORDERS",
+                                "value": "80"
+                            },
+                            {
+                                "name": "GENERATOR_MIN_DELAY_MS_BETWEEN_EVENTS",
+                                "value": "150"
+                            },
+                            {
+                                "name": "GENERATOR_MAX_DELAY_MS_BETWEEN_EVENTS",
+                                "value": "400"
+                            },
+                            {
+                                "name": "GENERATOR_MIN_DELAY_MS_BETWEEN_ORDERS",
+                                "value": "300"
+                            },
+                            {
+                                "name": "GENERATOR_MAX_DELAY_MS_BETWEEN_ORDERS",
+                                "value": "1500"
+                            },
+                            {
+                                "name": "GENERATOR_STARTUP_DELAY_MS",
+                                "value": "5000"
+                            },
+                            {
+                                "name": "GENERATOR_KAFKA_READY_TIMEOUT_SECONDS",
+                                "value": "30"
+                            },
+                            {
+                                "name": "GENERATOR_KAFKA_READY_RETRY_DELAY_MS",
+                                "value": "1000"
+                            },
+                            {
+                                "name": "GENERATOR_MIN_AMOUNT_CENTS",
+                                "value": "1000"
+                            },
+                            {
+                                "name": "GENERATOR_MAX_AMOUNT_CENTS",
+                                "value": "50000"
+                            },
+                            {
+                                "name": "GENERATOR_RANDOM_SEED",
+                                "value": "12345"
+                            }
+                        ],
+                        "image": "thesis/order-event-generator:1.0.0",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "order-event-generator",
+                        "resources": {
+                            "limits": {
+                                "cpu": "500m",
+                                "memory": "512Mi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "memory": "128Mi"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-4kwwk",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "initContainers": [
+                    {
+                        "command": [
+                            "/bin/bash",
+                            "-c",
+                            "set -euo pipefail\necho \"Waiting for Kafka...\"\nuntil /opt/bitnami/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list \u003e/dev/null 2\u003e\u00261; do\n  sleep 3\ndone\necho \"Kafka is ready.\"\n"
+                        ],
+                        "image": "bitnamilegacy/kafka:4.0.0-debian-12-r10",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "wait-for-kafka",
+                        "resources": {},
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-4kwwk",
+                                "readOnly": true
+                            }
+                        ]
+                    },
+                    {
+                        "command": [
+                            "/bin/sh",
+                            "-c",
+                            "set -eu\necho \"Waiting for AnalyticsService readiness...\"\nuntil curl -fsS http://analytics-service:8080/health/ready \u003e/dev/null; do\n  sleep 3\ndone\necho \"AnalyticsService is ready.\"\n"
+                        ],
+                        "image": "curlimages/curl:8.10.1",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "wait-for-analytics-service",
+                        "resources": {},
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-4kwwk",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "nodeName": "minikube",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Never",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "serviceAccount": "default",
+                "serviceAccountName": "default",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "name": "kube-api-access-4kwwk",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:27:12Z",
+                        "observedGeneration": 1,
+                        "status": "False",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:23:38Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:27:10Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "False",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:27:10Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "False",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:23:34Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "100m",
+                            "memory": "128Mi"
+                        },
+                        "containerID": "docker://77628a8393dcf14544d200799ec7011cdf1c6b62d829b4578111909f367e365b",
+                        "image": "thesis/order-event-generator:1.0.0",
+                        "imageID": "docker://sha256:892d0c4e179f810ca3e1e0a2d1a78f3b8572a7fd1a075facf8abafdd8201c4ce",
+                        "lastState": {},
+                        "name": "order-event-generator",
+                        "ready": false,
+                        "resources": {
+                            "limits": {
+                                "cpu": "500m",
+                                "memory": "512Mi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "memory": "128Mi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "docker://77628a8393dcf14544d200799ec7011cdf1c6b62d829b4578111909f367e365b",
+                                "exitCode": 0,
+                                "finishedAt": "2026-04-28T21:27:09Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-04-28T21:23:38Z"
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-4kwwk",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "192.168.49.2",
+                "hostIPs": [
+                    {
+                        "ip": "192.168.49.2"
+                    }
+                ],
+                "initContainerStatuses": [
+                    {
+                        "containerID": "docker://fe138b338683dd747284183829138e71580faf52d95eadc79f88c3aacf09f48f",
+                        "image": "bitnamilegacy/kafka:4.0.0-debian-12-r10",
+                        "imageID": "docker-pullable://bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0",
+                        "lastState": {},
+                        "name": "wait-for-kafka",
+                        "ready": true,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "docker://fe138b338683dd747284183829138e71580faf52d95eadc79f88c3aacf09f48f",
+                                "exitCode": 0,
+                                "finishedAt": "2026-04-28T21:23:36Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-04-28T21:23:34Z"
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-4kwwk",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    },
+                    {
+                        "containerID": "docker://9dea21d7a6fa7a2e83ab615f0aa1fff9e3724d716df5fda3dc60614acb5ae849",
+                        "image": "curlimages/curl:8.10.1",
+                        "imageID": "docker-pullable://curlimages/curl@sha256:d9b4541e214bcd85196d6e92e2753ac6d0ea699f0af5741f8c6cccbfcf00ef4b",
+                        "lastState": {},
+                        "name": "wait-for-analytics-service",
+                        "ready": true,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "docker://9dea21d7a6fa7a2e83ab615f0aa1fff9e3724d716df5fda3dc60614acb5ae849",
+                                "exitCode": 0,
+                                "finishedAt": "2026-04-28T21:23:37Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-04-28T21:23:37Z"
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-4kwwk",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Succeeded",
+                "podIP": "10.244.1.107",
+                "podIPs": [
+                    {
+                        "ip": "10.244.1.107"
+                    }
+                ],
+                "qosClass": "Burstable",
+                "startTime": "2026-04-28T21:23:34Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "creationTimestamp": "2026-04-28T21:22:17Z",
+                "generateName": "postgres-",
+                "generation": 1,
+                "labels": {
+                    "app": "postgres",
+                    "app.kubernetes.io/name": "postgres",
+                    "app.kubernetes.io/part-of": "dissertation-recovery-stand",
+                    "apps.kubernetes.io/pod-index": "0",
+                    "controller-revision-hash": "postgres-7d556dd6b",
+                    "statefulset.kubernetes.io/pod-name": "postgres-0"
+                },
+                "name": "postgres-0",
+                "namespace": "thesis-lab",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "StatefulSet",
+                        "name": "postgres",
+                        "uid": "6eb182ea-7435-4a76-93e3-190019c11e0a"
+                    }
+                ],
+                "resourceVersion": "107208",
+                "uid": "53eceb58-e1e3-4225-a84d-d1f5bef9dc08"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "env": [
+                            {
+                                "name": "POSTGRES_DB",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "POSTGRES_DB",
+                                        "name": "analytics-secret"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "POSTGRES_USER",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "POSTGRES_USER",
+                                        "name": "analytics-secret"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "POSTGRES_PASSWORD",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "POSTGRES_PASSWORD",
+                                        "name": "analytics-secret"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "PGDATA",
+                                "value": "/var/lib/postgresql/data/pgdata"
+                            }
+                        ],
+                        "image": "postgres:16",
+                        "imagePullPolicy": "IfNotPresent",
+                        "livenessProbe": {
+                            "exec": {
+                                "command": [
+                                    "/bin/sh",
+                                    "-c",
+                                    "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""
+                                ]
+                            },
+                            "failureThreshold": 6,
+                            "initialDelaySeconds": 30,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 5
+                        },
+                        "name": "postgres",
+                        "ports": [
+                            {
+                                "containerPort": 5432,
+                                "name": "postgres",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "exec": {
+                                "command": [
+                                    "/bin/sh",
+                                    "-c",
+                                    "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""
+                                ]
+                            },
+                            "failureThreshold": 12,
+                            "initialDelaySeconds": 10,
+                            "periodSeconds": 5,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 3
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "1",
+                                "memory": "1Gi"
+                            },
+                            "requests": {
+                                "cpu": "250m",
+                                "memory": "256Mi"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/lib/postgresql/data",
+                                "name": "postgres-data"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-sdt8m",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "hostname": "postgres-0",
+                "nodeName": "minikube",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "serviceAccount": "default",
+                "serviceAccountName": "default",
+                "subdomain": "postgres",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "name": "postgres-data",
+                        "persistentVolumeClaim": {
+                            "claimName": "postgres-data"
+                        }
+                    },
+                    {
+                        "name": "kube-api-access-sdt8m",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:22:18Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:22:17Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:22:30Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:22:30Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:22:17Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "250m",
+                            "memory": "256Mi"
+                        },
+                        "containerID": "docker://dc62fdce5f7ca0cb8301bb9cde83a9169aee7155565a89c7585edc35285e9a9f",
+                        "image": "postgres:16",
+                        "imageID": "docker-pullable://postgres@sha256:71e27bf60b70bded003791b5573f8b808365613f341df20ffcf0c1ed7bc13ddf",
+                        "lastState": {},
+                        "name": "postgres",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "1",
+                                "memory": "1Gi"
+                            },
+                            "requests": {
+                                "cpu": "250m",
+                                "memory": "256Mi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-04-28T21:22:18Z"
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/lib/postgresql/data",
+                                "name": "postgres-data"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-sdt8m",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "192.168.49.2",
+                "hostIPs": [
+                    {
+                        "ip": "192.168.49.2"
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Running",
+                "podIP": "10.244.1.102",
+                "podIPs": [
+                    {
+                        "ip": "10.244.1.102"
+                    }
+                ],
+                "qosClass": "Burstable",
+                "startTime": "2026-04-28T21:22:17Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "creationTimestamp": "2026-04-28T21:22:31Z",
+                "generateName": "postgres-schema-init-",
+                "generation": 1,
+                "labels": {
+                    "app": "postgres-schema-init",
+                    "batch.kubernetes.io/controller-uid": "2e477d98-d987-425e-9cfe-45156dddf432",
+                    "batch.kubernetes.io/job-name": "postgres-schema-init",
+                    "controller-uid": "2e477d98-d987-425e-9cfe-45156dddf432",
+                    "job-name": "postgres-schema-init"
+                },
+                "name": "postgres-schema-init-wwk44",
+                "namespace": "thesis-lab",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "batch/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "Job",
+                        "name": "postgres-schema-init",
+                        "uid": "2e477d98-d987-425e-9cfe-45156dddf432"
+                    }
+                ],
+                "resourceVersion": "107233",
+                "uid": "c3f4ba6c-4184-4a97-8981-7fbae3c3b5cb"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "command": [
+                            "/bin/bash",
+                            "-c",
+                            "set -euo pipefail\n\necho \"Waiting for PostgreSQL...\"\nuntil pg_isready -h postgres -p 5432 -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"; do\n  sleep 2\ndone\n\necho \"Applying PostgreSQL schema...\"\npsql -h postgres -p 5432 -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\" -f /schema/schema.sql\necho \"PostgreSQL schema applied successfully.\"\n"
+                        ],
+                        "env": [
+                            {
+                                "name": "POSTGRES_DB",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "POSTGRES_DB",
+                                        "name": "analytics-secret"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "POSTGRES_USER",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "POSTGRES_USER",
+                                        "name": "analytics-secret"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "POSTGRES_PASSWORD",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "POSTGRES_PASSWORD",
+                                        "name": "analytics-secret"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "PGPASSWORD",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "POSTGRES_PASSWORD",
+                                        "name": "analytics-secret"
+                                    }
+                                }
+                            }
+                        ],
+                        "image": "postgres:16",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "postgres-schema-init",
+                        "resources": {},
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/schema",
+                                "name": "schema",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-2chd4",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "minikube",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "OnFailure",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "serviceAccount": "default",
+                "serviceAccountName": "default",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "configMap": {
+                            "defaultMode": 420,
+                            "name": "postgres-schema"
+                        },
+                        "name": "schema"
+                    },
+                    {
+                        "name": "kube-api-access-2chd4",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:22:34Z",
+                        "observedGeneration": 1,
+                        "status": "False",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:22:31Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:22:31Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "False",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:22:31Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "False",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-04-28T21:22:31Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "containerID": "docker://fc68bdace600a56ed76911d2f27b302126fa867e38ef4e50c742a4ba360145ad",
+                        "image": "postgres:16",
+                        "imageID": "docker-pullable://postgres@sha256:71e27bf60b70bded003791b5573f8b808365613f341df20ffcf0c1ed7bc13ddf",
+                        "lastState": {},
+                        "name": "postgres-schema-init",
+                        "ready": false,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "docker://fc68bdace600a56ed76911d2f27b302126fa867e38ef4e50c742a4ba360145ad",
+                                "exitCode": 0,
+                                "finishedAt": "2026-04-28T21:22:32Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-04-28T21:22:32Z"
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/schema",
+                                "name": "schema",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-2chd4",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "192.168.49.2",
+                "hostIPs": [
+                    {
+                        "ip": "192.168.49.2"
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Succeeded",
+                "podIP": "10.244.1.103",
+                "podIPs": [
+                    {
+                        "ip": "10.244.1.103"
+                    }
+                ],
+                "qosClass": "BestEffort",
+                "startTime": "2026-04-28T21:22:31Z"
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

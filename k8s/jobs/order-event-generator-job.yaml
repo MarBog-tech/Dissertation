@@ -1,0 +1,91 @@
+﻿apiVersion: batch/v1
+kind: Job
+metadata:
+  name: order-event-generator
+  namespace: thesis-lab
+  labels:
+    app: order-event-generator
+    app.kubernetes.io/name: order-event-generator
+    app.kubernetes.io/part-of: dissertation-recovery-stand
+spec:
+  backoffLimit: 1
+  template:
+    metadata:
+      labels:
+        app: order-event-generator
+        app.kubernetes.io/name: order-event-generator
+        app.kubernetes.io/part-of: dissertation-recovery-stand
+    spec:
+      restartPolicy: Never
+
+      initContainers:
+        - name: wait-for-kafka
+          image: bitnamilegacy/kafka:4.0.0-debian-12-r10
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - -c
+            - |
+              set -euo pipefail
+              echo "Waiting for Kafka..."
+              until /opt/bitnami/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list >/dev/null 2>&1; do
+                sleep 3
+              done
+              echo "Kafka is ready."
+
+        - name: wait-for-analytics-service
+          image: curlimages/curl:8.10.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              echo "Waiting for AnalyticsService readiness..."
+              until curl -fsS http://analytics-service:8080/health/ready >/dev/null; do
+                sleep 3
+              done
+              echo "AnalyticsService is ready."
+
+      containers:
+        - name: order-event-generator
+          image: thesis/order-event-generator:1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka:9092"
+
+            - name: TOTAL_ORDERS
+              value: "80"
+
+            - name: GENERATOR_MIN_DELAY_MS_BETWEEN_EVENTS
+              value: "150"
+            - name: GENERATOR_MAX_DELAY_MS_BETWEEN_EVENTS
+              value: "400"
+
+            - name: GENERATOR_MIN_DELAY_MS_BETWEEN_ORDERS
+              value: "300"
+            - name: GENERATOR_MAX_DELAY_MS_BETWEEN_ORDERS
+              value: "1500"
+
+            - name: GENERATOR_STARTUP_DELAY_MS
+              value: "5000"
+            - name: GENERATOR_KAFKA_READY_TIMEOUT_SECONDS
+              value: "30"
+            - name: GENERATOR_KAFKA_READY_RETRY_DELAY_MS
+              value: "1000"
+
+            - name: GENERATOR_MIN_AMOUNT_CENTS
+              value: "1000"
+            - name: GENERATOR_MAX_AMOUNT_CENTS
+              value: "50000"
+            - name: GENERATOR_RANDOM_SEED
+              value: "12345"
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

@@ -1,0 +1,21 @@
+﻿apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: analytics-service
+  namespace: monitoring
+  labels:
+    release: monitoring
+    app.kubernetes.io/name: analytics-service
+    app.kubernetes.io/part-of: dissertation-recovery-stand
+spec:
+  namespaceSelector:
+    matchNames:
+      - thesis-lab
+  selector:
+    matchLabels:
+      app: analytics-service
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 1s
+      scrapeTimeout: 1s

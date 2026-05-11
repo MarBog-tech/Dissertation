@@ -1,0 +1,5 @@
+﻿problem_type,severity,count
+CancelledAfterPayment,High,18
+CancelledAfterReservation,Medium,8
+InventoryFailure,Medium,6
+ReturnedAfterDelivery,Low,8

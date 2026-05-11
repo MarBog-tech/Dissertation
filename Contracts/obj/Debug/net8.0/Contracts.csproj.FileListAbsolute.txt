@@ -1,0 +1,11 @@
+C:\Dissertation\LoadGenerator\Contracts\bin\Debug\net8.0\Contracts.deps.json
+C:\Dissertation\LoadGenerator\Contracts\bin\Debug\net8.0\Contracts.dll
+C:\Dissertation\LoadGenerator\Contracts\bin\Debug\net8.0\Contracts.pdb
+C:\Dissertation\LoadGenerator\Contracts\obj\Debug\net8.0\Contracts.GeneratedMSBuildEditorConfig.editorconfig
+C:\Dissertation\LoadGenerator\Contracts\obj\Debug\net8.0\Contracts.AssemblyInfoInputs.cache
+C:\Dissertation\LoadGenerator\Contracts\obj\Debug\net8.0\Contracts.AssemblyInfo.cs
+C:\Dissertation\LoadGenerator\Contracts\obj\Debug\net8.0\Contracts.csproj.CoreCompileInputs.cache
+C:\Dissertation\LoadGenerator\Contracts\obj\Debug\net8.0\Contracts.dll
+C:\Dissertation\LoadGenerator\Contracts\obj\Debug\net8.0\refint\Contracts.dll
+C:\Dissertation\LoadGenerator\Contracts\obj\Debug\net8.0\Contracts.pdb
+C:\Dissertation\LoadGenerator\Contracts\obj\Debug\net8.0\ref\Contracts.dll

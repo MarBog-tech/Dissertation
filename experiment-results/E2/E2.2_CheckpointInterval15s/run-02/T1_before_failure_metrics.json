@@ -1,0 +1,31 @@
+﻿{
+    "timestamp_utc":  "2026-04-28T21:38:33.9869984Z",
+    "phase":  "T1_before_failure",
+    "mode":  "CheckpointThenReplay",
+    "run_number":  2,
+    "metrics":  {
+                    "kafka_events_processed_total":  369,
+                    "runtime_orders_total":  61,
+                    "active_orders":  1,
+                    "finished_orders":  60,
+                    "orders_with_problems":  29,
+                    "sla_violations_total":  null,
+                    "service_ready":  1,
+                    "recovery_last_duration_seconds":  0,
+                    "recovery_last_restore_seconds":  0,
+                    "recovery_last_validation_seconds":  0,
+                    "recovery_last_replayed_events":  0,
+                    "recovery_last_restored_orders":  0,
+                    "recovery_last_checkpoint_age_seconds":  0,
+                    "checkpoint_payload_bytes":  44997,
+                    "checkpoints_created_total":  11,
+                    "process_working_set_bytes":  145416192,
+                    "gc_heap_size_bytes":  3889272,
+                    "process_cpu_seconds_rate_1m":  0.022374,
+                    "checkpoint_load_duration_seconds":  null,
+                    "state_rehydration_duration_seconds":  null,
+                    "tail_replay_duration_seconds":  null,
+                    "post_validation_duration_seconds":  null,
+                    "recovery_consistency_violations_total":  0
+                }
+}

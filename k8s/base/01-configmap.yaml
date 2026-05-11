@@ -1,0 +1,26 @@
+﻿apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: analytics-config
+  namespace: thesis-lab
+  labels:
+    app.kubernetes.io/name: analytics-service
+    app.kubernetes.io/part-of: dissertation-recovery-stand
+data:
+  ASPNETCORE_URLS: "http://+:8080"
+
+  KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+  KAFKA_GROUP_ID: "analytics-service-group"
+  KAFKA_AUTO_OFFSET_RESET: "Earliest"
+
+  KAFKA_TOPICS: "orders.created,orders.inventory.reserved,orders.inventory.failed,orders.inventory.released,orders.paid,orders.payment.refund.initiated,orders.payment.refunded,orders.completed,orders.shipped,orders.delivered,orders.cancelled,orders.returned"
+
+  METRICS_SNAPSHOT_INTERVAL_SECONDS: "20"
+
+  RECOVERY_MODE: "None"
+  RECOVERY_ASSIGNMENT_TIMEOUT_SECONDS: "10"
+  RECOVERY_CONSUME_TIMEOUT_MS: "250"
+  RECOVERY_WATERMARK_TIMEOUT_SECONDS: "10"
+  RECOVERY_REPLAY_WINDOW_SECONDS: "10"
+
+  CHECKPOINT_INTERVAL_SECONDS: "999999"

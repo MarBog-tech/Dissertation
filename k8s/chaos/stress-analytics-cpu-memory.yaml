@@ -1,0 +1,25 @@
+﻿apiVersion: chaos-mesh.org/v1alpha1
+kind: StressChaos
+metadata:
+  name: stress-analytics-cpu-memory
+  namespace: chaos-mesh
+  labels:
+    experiment: analytics-recovery
+    scenario: cpu-memory-stress
+spec:
+  mode: all
+  duration: "90s"
+
+  selector:
+    namespaces:
+      - thesis-lab
+    labelSelectors:
+      app: analytics-service
+
+  stressors:
+    cpu:
+      workers: 1
+      load: 70
+    memory:
+      workers: 1
+      size: "256MB"

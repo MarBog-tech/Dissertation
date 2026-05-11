@@ -1,0 +1,7 @@
+﻿NAME                               READY   STATUS      RESTARTS   AGE     IP             NODE       NOMINATED NODE   READINESS GATES
+analytics-service-ccf45dfb-grh78   1/1     Running     0          62s     10.244.1.100   minikube   <none>           <none>
+kafka-controller-0                 1/1     Running     0          5m35s   10.244.1.93    minikube   <none>           <none>
+kafka-topics-init-vbp6s            0/1     Completed   0          4m47s   10.244.1.96    minikube   <none>           <none>
+order-event-generator-xdns8        0/1     Completed   0          3m51s   10.244.1.99    minikube   <none>           <none>
+postgres-0                         1/1     Running     0          5m7s    10.244.1.94    minikube   <none>           <none>
+postgres-schema-init-2vrhz         0/1     Completed   0          4m53s   10.244.1.95    minikube   <none>           <none>

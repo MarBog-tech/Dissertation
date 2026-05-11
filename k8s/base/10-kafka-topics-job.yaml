@@ -1,0 +1,58 @@
+﻿apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kafka-topics-init
+  namespace: thesis-lab
+  labels:
+    app: kafka-topics-init
+    app.kubernetes.io/part-of: dissertation-recovery-stand
+spec:
+  backoffLimit: 10
+  template:
+    metadata:
+      labels:
+        app: kafka-topics-init
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: kafka-topics-init
+          image: bitnamilegacy/kafka:4.0.0-debian-12-r10
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - -c
+            - |
+              set -euo pipefail
+
+              echo "Waiting for Kafka metadata..."
+              until /opt/bitnami/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list >/dev/null 2>&1; do
+                sleep 3
+              done
+
+              topics=(
+                "orders.created"
+                "orders.inventory.reserved"
+                "orders.inventory.failed"
+                "orders.inventory.released"
+                "orders.paid"
+                "orders.payment.refund.initiated"
+                "orders.payment.refunded"
+                "orders.completed"
+                "orders.shipped"
+                "orders.delivered"
+                "orders.cancelled"
+                "orders.returned"
+              )
+
+              for topic in "${topics[@]}"; do
+                echo "Creating topic: ${topic}"
+                /opt/bitnami/kafka/bin/kafka-topics.sh \
+                  --bootstrap-server kafka:9092 \
+                  --create \
+                  --if-not-exists \
+                  --topic "${topic}" \
+                  --partitions 1 \
+                  --replication-factor 1
+              done
+
+              echo "Kafka topics created successfully."

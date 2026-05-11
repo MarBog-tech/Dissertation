@@ -1,0 +1,1 @@
+﻿ERROR: Defaulted container "order-event-generator" out of: order-event-generator, wait-for-kafka (init), wait-for-analytics-service (init)
